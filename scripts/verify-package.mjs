@@ -8,6 +8,7 @@ const mac = process.platform === 'darwin'
 const root = path.resolve(process.env.WINOTYPO_PACKAGE_DIR || `release/v${version}/win-unpacked`)
 const contents = mac ? path.join(root, 'Contents') : root
 const resources = path.join(contents, mac ? 'Resources' : 'resources')
+const documentation = mac ? resources : root
 const archive = path.join(resources, 'app.asar')
 const entries = listPackage(archive).map((entry) => entry.replaceAll('\\', '/').replace(/^\//, ''))
 const roots = [...new Set(entries.map((entry) => entry.split('/')[0]))].sort()
@@ -44,14 +45,18 @@ if (mac) {
       throw new Error('Incorrect macOS architecture for ' + binary)
   }
 }
-await fs.access(path.join(contents, '使用说明.md'))
-await fs.access(path.join(contents, 'LICENSE'))
-for (const file of ['themes.md', 'markdown-compatibility.md'])
-  if (!(await fs.readFile('docs/' + file)).equals(await fs.readFile(path.join(contents, 'docs', file))))
+await fs.access(path.join(documentation, '使用说明.md'))
+await fs.access(path.join(documentation, 'LICENSE'))
+for (const file of ['themes.md', 'markdown-compatibility.md', 'winotypo.png'])
+  if (!(await fs.readFile('docs/' + file)).equals(await fs.readFile(path.join(documentation, 'docs', file))))
     throw new Error('Missing or outdated documentation: ' + file)
 for (const file of [...(await fs.readdir('assets/themes/licenses')), 'sources.json']) {
   const original = file === 'sources.json' ? 'assets/themes/sources.json' : 'assets/themes/licenses/' + file
-  if (!(await fs.readFile(original)).equals(await fs.readFile(path.join(contents, 'licenses/themes', file))))
+  if (
+    !(await fs.readFile(original)).equals(
+      await fs.readFile(path.join(documentation, 'licenses/themes', file)),
+    )
+  )
     throw new Error('Missing or outdated theme provenance/license: ' + file)
 }
 console.log(

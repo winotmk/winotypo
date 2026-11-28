@@ -9,23 +9,6 @@ electronLanguages:
 directories:
   output: release/v${version}
   buildResources: assets
-extraFiles:
-  - from: README.md
-    to: 使用说明.md
-  - from: LICENSE
-    to: LICENSE
-  - from: docs/winotypo.png
-    to: docs/winotypo.png
-  - from: docs/markdown-compatibility.md
-    to: docs/markdown-compatibility.md
-  - from: docs/themes.md
-    to: docs/themes.md
-  - from: assets/themes/licenses
-    to: licenses/themes
-  - from: assets/themes/sources.json
-    to: licenses/themes/sources.json
-  - from: assets/licenses/editor
-    to: licenses/editor
 files:
   - out/**
   - assets/icon.png
@@ -36,11 +19,30 @@ win:
   target: zip
   icon: assets/icon.ico
   signExecutable: false
+  extraFiles: &documentation
+    - from: README.md
+      to: 使用说明.md
+    - from: LICENSE
+      to: LICENSE
+    - from: docs/winotypo.png
+      to: docs/winotypo.png
+    - from: docs/markdown-compatibility.md
+      to: docs/markdown-compatibility.md
+    - from: docs/themes.md
+      to: docs/themes.md
+    - from: assets/themes/licenses
+      to: licenses/themes
+    - from: assets/themes/sources.json
+      to: licenses/themes/sources.json
+    - from: assets/licenses/editor
+      to: licenses/editor
 mac:
   target: zip
   icon: assets/icon.png
   category: public.app-category.productivity
   identity: '-'
+  timestamp: 'none'
   hardenedRuntime: false
   notarize: false
+  extraResources: *documentation
 artifactName: Winotypo-${version}-${os}-${arch}.${ext}

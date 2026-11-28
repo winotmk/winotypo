@@ -20,7 +20,6 @@ Thumbs.db
 /软件定制开发计划书.md
 /验收记录.md
 /docs/工程目录与SVN说明.md
-/docs/release-0.*.md
-!/docs/release-0.9.0.md
+/docs/release-0.[2-8].*.md
 /docs/*.png
 !/docs/winotypo.png
