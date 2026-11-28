@@ -1,0 +1,222 @@
+{
+  "sources": [
+    {
+      "id": "githubUi",
+      "repository": "primer/github-vscode-theme",
+      "commit": "cd78e5e4e7bcf132a6f428ae0f32264bb1b729cf",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "files": {
+        "LICENSE": "e2c871bb6effe9f6ec8d94d6596db33c4bfe4dd94969a6a9a2fb0473ebe6442e",
+        "src/classic/theme.js": "cd05f41e762657a98896d04c2ee8f18c0acffe9d56fa0624c34e5d07d9a1a0fc",
+        "src/classic/process.js": "c65156ad8cae05e24bc90a76bba7668acbf2707420310302e384c9919c669ec0",
+        "src/classic/primer.js": "5066586039372a65a733bf5b9d7edae6852eae810c630487cce691adbd75dff0",
+        "src/classic/colors.json": "f382edbf5c1707fc21417829fe948ec4d83d1e349fd429ed61b5ed93d1a6f3d4"
+      }
+    },
+    {
+      "id": "catppuccin",
+      "repository": "catppuccin/palette",
+      "commit": "07d02aa110ef9eb7e7427afca5c73ba9cf7f8ebd",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "files": {
+        "LICENSE": "814096d2c34cc216c624738a49356f32b7237733b4f7edb0685f4e50ef5074ba",
+        "palette.json": "4bc114bb6b3c9a9c9e156564aa84625aef32c5da514d9dd431cf1fcad433a05f"
+      }
+    },
+    {
+      "id": "nord",
+      "repository": "nordtheme/visual-studio-code",
+      "commit": "8ead09822c02d0d49d0f764104505e5a34d3689f",
+      "license": "MIT",
+      "licenseFile": "license",
+      "files": {
+        "license": "25ac8188d670bd2ad2ce2f4f55ab88573010ee9f7a4502543cb1eea1e2274f8a",
+        "themes/nord-color-theme.json": "cd15e5a0c2edb2e373196ed2ab0f0d90c0eccc61f82c37131a4efc3be2ca8061"
+      }
+    },
+    {
+      "id": "dracula",
+      "repository": "dracula/visual-studio-code",
+      "commit": "b50e62e320906d5f57a8bf05fd6ddf23b890d6dd",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "files": {
+        "LICENSE": "f08d0bba7f8906ed4e7a76d7e555a883968d83eb550ae298ce893a65aee15dff",
+        "src/dracula.yml": "c0b212b19bdaab789d56322783dd0ac32b43ee9a30ed5bd4d1e4b8a45dbe2c63"
+      }
+    },
+    {
+      "id": "githubMarkdown",
+      "repository": "sindresorhus/github-markdown-css",
+      "commit": "7f38dcb9054bc5d860fac65291f5c98fef47932c",
+      "license": "MIT",
+      "licenseFile": "license",
+      "files": {
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "github-markdown-light.css": "de2d14b5290b8cf2af74c95e92560d9c00642ae72de0b856cece3e4eddb2d885",
+        "github-markdown-dark.css": "b45ead2db01f5856c4eb378f21f47da63f6b0ecf3be5d06385472164b7283df6"
+      }
+    },
+    {
+      "id": "sakura",
+      "repository": "oxalorg/sakura",
+      "commit": "1eab9fd871abc74ec74d1a6f18ee56148f5a4b8f",
+      "license": "MIT",
+      "licenseFile": "LICENSE.txt",
+      "files": {
+        "LICENSE.txt": "2b225c797073b287572ceefd27af71cf209d413c90938ddc87b5cb58b8e69209",
+        "css/sakura.css": "ac5a320089feaed50ac9646c77a8436f3967266925211ae8b333311bf9a3c5e6",
+        "css/sakura-dark.css": "a6473618889c96a0e32bfc90a4f68759e99bab9a68bef535e377f23e84e0000e"
+      }
+    },
+    {
+      "id": "modest",
+      "repository": "markdowncss/modest",
+      "commit": "f16599c66745808b363f0797d4e89a7d3e7c6e73",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "files": {
+        "LICENSE": "d75630048655dc5154286cea722fa4ba71935adf976433952e0ee5ccb03f4281",
+        "css/modest.css": "39da1b00eceda1ff91898bc509ee421c2bbc669f73d68b71cdf76d5135406170"
+      }
+    },
+    {
+      "id": "solarized",
+      "repository": "altercation/solarized",
+      "commit": "62f656a02f93c5190a8753159e34b385588d5ff3",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "files": {
+        "LICENSE": "494aefdabf86acce06bd63001ad8aedad4ee38da23509d3f917d95aa3368b9a6",
+        "README.md": "f10571c994648365faab9c4f83bdd7699aa2cd056f111af5e29099c2673c5bc1"
+      }
+    },
+    {
+      "id": "radix",
+      "repository": "radix-ui/colors",
+      "commit": "dbdb85470547c7d34b9001f48fddb08ded335979",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "files": {
+        "LICENSE": "d981bc30e0d78b9ffc8f279fcaa274ea0444ff51d983548a609397d5c8a42dc2",
+        "src/light.ts": "1a9725486609d36b469caa3b84b8de4348b7f2f05d45905127637b988329acbd",
+        "src/dark.ts": "d8599fe69a4454340b2bc82e003a210caa6b79082be9a1b7f13429ff03826c68"
+      }
+    }
+  ],
+  "originalWinotypo": {
+    "source": "Winotypo v0.1.0 original stylesheet",
+    "file": "\\out\\renderer\\assets\\index-wKY60-KH.css",
+    "sha256": "367125cf768504a8ee2e086b2f61e7ee3369bf4bc8b67582eadce94c83b5e7fb",
+    "presets": [
+      {
+        "id": "winotypo-light",
+        "name": "Winotypo 最初版 · 浅色",
+        "dark": false,
+        "source": "winotypo",
+        "documentColors": true,
+        "colors": {
+          "paper": "#fffefa",
+          "chrome": "#f5f4ef",
+          "side": "#efeee8",
+          "panel": "#f8f7f2",
+          "text": "#2f312a",
+          "muted": "#777b6c",
+          "line": "#e4e3da",
+          "hover": "#e8e7df",
+          "selection": "#eee8dc",
+          "success": "#58775c",
+          "button": "#34392d",
+          "button-text": "#fffef7",
+          "red": "#b3463a",
+          "accent": "#c39b57",
+          "selection-text": "#2f312a",
+          "tabs": "#efeee8",
+          "active-tab": "#fffefa"
+        },
+        "mapping": {
+          "paper": "paper",
+          "chrome": "chrome",
+          "side": "side",
+          "panel": "panel",
+          "text": "text",
+          "muted": "muted",
+          "line": "line",
+          "hover": "hover",
+          "selection": "selection",
+          "success": "success",
+          "button": "button",
+          "button-text": "button-text",
+          "red": "red",
+          "accent": "accent",
+          "selection-text": "selection-text",
+          "tabs": "tabs",
+          "active-tab": "active-tab"
+        }
+      },
+      {
+        "id": "winotypo-dark",
+        "name": "Winotypo 最初版 · 深色",
+        "dark": true,
+        "source": "winotypo",
+        "documentColors": true,
+        "colors": {
+          "paper": "#20211f",
+          "chrome": "#272823",
+          "side": "#23241f",
+          "panel": "#262722",
+          "text": "#e9e9de",
+          "muted": "#9ea291",
+          "line": "#393c32",
+          "hover": "#35382f",
+          "selection": "#37362a",
+          "success": "#9db195",
+          "button": "#e4e7d8",
+          "button-text": "#292d23",
+          "red": "#ed9b91",
+          "accent": "#c39b57",
+          "selection-text": "#e9e9de",
+          "tabs": "#20211f",
+          "active-tab": "#262722"
+        },
+        "mapping": {
+          "paper": "paper",
+          "chrome": "chrome",
+          "side": "side",
+          "panel": "panel",
+          "text": "text",
+          "muted": "muted",
+          "line": "line",
+          "hover": "hover",
+          "selection": "selection",
+          "success": "success",
+          "button": "button",
+          "button-text": "button-text",
+          "red": "red",
+          "accent": "accent",
+          "selection-text": "selection-text",
+          "tabs": "tabs",
+          "active-tab": "active-tab"
+        }
+      }
+    ]
+  },
+  "fonts": [
+    {
+      "package": "@fontsource/open-sans-condensed",
+      "version": "4.5.5",
+      "license": "Apache-2.0 (font)",
+      "source": "https://github.com/google/fonts/tree/09fe88e80988f324709ccf93cf3e29bc3dd90652/apache/opensanscondensed",
+      "licenseFile": "font-open-sans-condensed.txt"
+    },
+    {
+      "package": "@fontsource/arimo",
+      "version": "5.3.0",
+      "license": "OFL-1.1 (font)",
+      "source": "https://github.com/googlefonts/arimo",
+      "licenseFile": "font-arimo.txt"
+    }
+  ]
+}

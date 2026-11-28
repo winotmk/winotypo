@@ -1,0 +1,11 @@
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import './generated/ui-themes.css'
+import './generated/markdown-themes.css'
+import './styles.css'
+import '@fontsource/open-sans-condensed/300.css'
+import '@fontsource/open-sans-condensed/300-italic.css'
+import '@fontsource/open-sans-condensed/700.css'
+import '@fontsource/arimo/700.css'
+createRoot(document.getElementById('root')!).render(<App />)

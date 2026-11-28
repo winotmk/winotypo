@@ -1,0 +1,103 @@
+name: Build Winotypo
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Package ${{ matrix.platform }} ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            platform: win
+            arch: x64
+          - runner: macos-15
+            platform: mac
+            arch: arm64
+          - runner: macos-15-intel
+            platform: mac
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Package for the runner architecture
+        shell: bash
+        env:
+          PACKAGE_PLATFORM: ${{ matrix.platform }}
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          test "$(node -p process.arch)" = "$PACKAGE_ARCH"
+          npm run "package:$PACKAGE_PLATFORM"
+      - name: Verify packaged application and launch it
+        id: verify
+        shell: bash
+        env:
+          PACKAGE_PLATFORM: ${{ matrix.platform }}
+          PACKAGE_ARCH: ${{ matrix.arch }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          zip="release/v$version/Winotypo-$version-$PACKAGE_PLATFORM-$PACKAGE_ARCH.zip"
+          test -s "$zip"
+          if [[ "$PACKAGE_PLATFORM" == mac ]]; then
+            ditto -x -k "$zip" "$RUNNER_TEMP/winotypo"
+            export WINOTYPO_PACKAGE_DIR="$RUNNER_TEMP/winotypo/Winotypo.app"
+            export WINOTYPO_EXECUTABLE="$WINOTYPO_PACKAGE_DIR/Contents/MacOS/Winotypo"
+          else
+            export WINOTYPO_PACKAGE_DIR="release/v$version/win-unpacked"
+            export WINOTYPO_EXECUTABLE="$WINOTYPO_PACKAGE_DIR/Winotypo.exe"
+          fi
+          node scripts/verify-package.mjs
+          npm run test:desktop
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Winotypo-${{ matrix.platform }}-${{ matrix.arch }}
+          path: ${{ steps.verify.outputs.zip }}
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: Winotypo-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish the verified packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          git merge-base --is-ancestor HEAD origin/main
+          for suffix in win-x64 mac-arm64 mac-x64; do
+            test -s "release-assets/Winotypo-$version-$suffix.zip"
+          done
+          gh release create "$GITHUB_REF_NAME" release-assets/*.zip \
+            --verify-tag --title "Winotypo $GITHUB_REF_NAME" --notes-file "docs/release-$version.md"

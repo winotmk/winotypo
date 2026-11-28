@@ -1,0 +1,130 @@
+const { _electron: electron } = require('playwright')
+const fs = require('fs/promises'), path = require('path')
+const root = path.resolve(__dirname, '..'), pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+;(async () => {
+  const data = path.join(root, '.qa', 'workbench-data-' + Date.now())
+  await fs.cp(path.join(root, 'data/repository'), path.join(data, 'repository'), { recursive: true })
+  const html = '<div class="note"><strong>一个提示</strong><p>自定义 HTML</p></div>'
+  const template = '{{< custom-card title="保留模板" >}}'
+  const body = '普通段落。\n\n' + html + '\n\n' + template + '\n\n词条\n: 定义的解释\n\n有一条脚注[^note]。\n\n[^note]: 脚注内容\n\n<!--{% asset_img unused.png %}-->\n\n```html\n<div>literal example</div>\n```\n\n<div><script>window.extensionExecuted=true</script><p>安全预览</p></div>\n'
+  const raw = '---\ntitle: 扩展语法\ndate: 2026-10-20\ncustom: keep\n---\n\n' + body + '\n<details>\n<summary>点击展开内容</summary>\n\n**可折叠正文**\n\n</details>\n'
+  const fixtureFile = path.join(data, 'repository/posts/extensions.md')
+  await fs.writeFile(fixtureFile, raw)
+  async function launch() { return electron.launch({
+    executablePath: process.env.WINOTYPO_EXECUTABLE || path.join(root, 'node_modules/electron/dist/electron.exe'),
+    args: process.env.WINOTYPO_EXECUTABLE ? [] : [root],
+    env: { ...process.env, WINOTYPO_DATA_DIR: data, WINOTYPO_HEADLESS: '1' },
+  }) }
+  let app = await launch()
+  const errors = []
+  const observe = page => { page.setDefaultTimeout(20000); page.on('pageerror', e => errors.push(e.message)) }
+  async function saved(page, id, check) {
+    for(let i=0;i<100;i++) { const article = await page.evaluate(id => window.winotypo.readArticle(id),id); if(check(article))return article; await pause(100) }
+    throw new Error('Article did not reach expected saved state')
+  }
+  try {
+    let page = await app.firstWindow(); observe(page)
+    await page.locator('.article-select').filter({ hasText: 'WinNote' }).first().click()
+    await page.getByRole('button', { name: '可视化', exact: true }).click()
+    await page.locator('.ProseMirror').waitFor()
+    const library = await page.evaluate(() => window.winotypo.library())
+    const winnote = library.articles.find(item => item.title === 'WinNote'), fixture = library.articles.find(item => item.title === '扩展语法')
+    const original = await page.evaluate(id => window.winotypo.readArticle(id),winnote.id)
+    await page.getByRole('button', { name: 'MD', exact: true }).click()
+    await page.getByRole('button', { name: '可视化', exact: true }).click()
+    await page.locator('.ProseMirror').waitFor()
+    if ((await page.evaluate(id => window.winotypo.readArticle(id),winnote.id)).raw !== original.raw) throw new Error('Opening WinNote in visual mode rewrote its raw Markdown')
+    const paragraph = page.locator('.ProseMirror > p').last()
+    await paragraph.click(); await paragraph.press('End'); await page.keyboard.insertText(' 可视化编辑验证')
+    const edited = await saved(page,winnote.id,article=>article.raw.includes('可视化编辑验证'))
+    for(const comment of original.raw.match(/<!--[\s\S]*?-->/g) || []) if(!edited.raw.includes(comment)) throw new Error('WinNote lost an HTML comment or literal template')
+    if (edited.raw.includes('winotypo-comment-')) throw new Error('Internal syntax marker leaked')
+    await page.locator('.article-select').filter({ hasText: '扩展语法' }).click()
+    await page.locator('.blog-extension').first().waitFor()
+    await page.locator('.extension-preview dt').filter({ hasText: '词条' }).waitFor()
+    await page.locator('[data-type="footnote_definition"]').waitFor()
+    await page.getByText('自定义 HTML',{exact:true}).waitFor()
+    await page.locator('.extension-preview details').waitFor()
+    await page.getByText('点击展开内容',{exact:true}).click()
+    await page.getByText('可折叠正文',{exact:true}).waitFor()
+    if (await page.evaluate(()=>window.extensionExecuted)) throw new Error('Raw script executed in an HTML preview')
+    const htmlCard = page.locator('.blog-extension').filter({hasText:'自定义 HTML'}).first()
+    await htmlCard.getByRole('button',{name:'编辑扩展片段',exact:true}).click()
+    const updatedHtml = html.replace('自定义 HTML','已编辑的 HTML')
+    await htmlCard.getByRole('textbox',{name:'扩展片段内容',exact:true}).fill(updatedHtml)
+    await htmlCard.getByRole('button',{name:'应用',exact:true}).click()
+    await saved(page,fixture.id,article=>article.raw.includes(updatedHtml))
+    const fixtureAfter = await page.evaluate(id=>window.winotypo.readArticle(id),fixture.id)
+    if (!fixtureAfter.raw.includes(template) || !fixtureAfter.raw.includes('[^note]:') || !fixtureAfter.raw.includes('词条\n: 定义的解释')) throw new Error('Rich editing lost embedded syntax')
+    if (fixtureAfter.raw.includes('winotypo-comment-')) throw new Error('Extension marker leaked')
+    const tabs = await page.evaluate(()=>({ bar:getComputedStyle(document.querySelector('.document-bar')).backgroundColor, active:getComputedStyle(document.querySelector('.document-tab.active')).backgroundColor }))
+    if (tabs.bar === tabs.active) throw new Error('Active tab is not visually distinct')
+    const nativeShortcut = () => app.evaluate(({BrowserWindow})=> {
+      const window=BrowserWindow.getAllWindows()[0]; window.showInactive();window.webContents.focus()
+      window.webContents.sendInputEvent({ type:'keyDown',keyCode:'B',modifiers:['control'] })
+      window.webContents.sendInputEvent({ type:'keyUp',keyCode:'B',modifiers:['control'] })
+    })
+    await nativeShortcut()
+    await page.locator('.library').waitFor({ state: 'hidden' })
+    await nativeShortcut()
+    await page.locator('.library').waitFor()
+    await page.getByRole('button',{name:'切换外观',exact:true}).click()
+    await page.getByRole('button',{name:'更多外观设置…',exact:true}).click()
+    const dialog = page.getByRole('dialog',{name:'设置',exact:true})
+    await dialog.getByRole('radio',{name:/GitHub Light/}).click()
+    await dialog.getByRole('button',{name:'另存为我的预设',exact:true}).click()
+    if(await dialog.getByLabel('编辑区域背景取色',{exact:true}).inputValue()!=='#ffffff')throw new Error('Short upstream hex color did not work in the custom color picker')
+    await dialog.getByRole('button',{name:'取消',exact:true}).click()
+    await page.getByRole('button',{name:'切换外观',exact:true}).click();await page.getByRole('button',{name:'更多外观设置…',exact:true}).click()
+    await dialog.getByRole('radio',{name:/Winotypo 最初版 · 浅色/}).click()
+    await dialog.getByRole('button',{name:'另存为我的预设',exact:true}).click()
+    await dialog.getByRole('textbox',{name:'自定义预设名称',exact:true}).fill('自己的写作配色')
+    for(const [label,color] of [['侧栏背景','#dde8df'],['编辑区域背景','#faf8ef'],['标签页栏背景','#cbd3dd'],['激活标签背景','#fdfdfd']]) await dialog.getByRole('textbox',{name:label+'色值',exact:true}).fill(color)
+    async function slider(label,value){const input=dialog.getByRole('slider',{name:label,exact:true}); await input.press('Home'); for(let i=11;i<value;i++)await input.press('ArrowRight')}
+    await slider('左侧栏字号',18); await slider('右侧栏字号',17)
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.properties .field-label')).fontSize==='16px' && getComputedStyle(document.querySelector('.editor-scroll .ProseMirror')).backgroundColor==='rgb(250, 248, 239)')
+    const preview = await page.evaluate(()=>({side:getComputedStyle(document.querySelector('.library')).backgroundColor,left:getComputedStyle(document.querySelector('.article-title')).fontSize,right:getComputedStyle(document.querySelector('.properties .field-label')).fontSize,paper:getComputedStyle(document.querySelector('.editor-scroll .ProseMirror')).backgroundColor}))
+    if (preview.side!=='rgb(221, 232, 223)' || preview.left!=='18px' || preview.right!=='16px' || preview.paper!=='rgb(250, 248, 239)')throw new Error('Custom theme preview did not apply: '+JSON.stringify(preview))
+    const beforeSave = (await page.evaluate(()=>window.winotypo.bootstrap())).settings
+    if(beforeSave.customThemes.length)throw new Error('Preview was persisted before save')
+    await dialog.getByRole('button',{name:'保存设置',exact:true}).click(); await dialog.waitFor({state:'hidden'})
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].showInactive())
+    await pause(450)
+    const chrome = await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindows()[0];return{bounds:w.getBounds(),content:w.getContentBounds()}})
+    if (chrome.bounds.height-chrome.content.height>18)throw new Error('Native title bar still adds a second row')
+    const header = await page.locator('.app-header').boundingBox()
+    if(header.height!==40)throw new Error('App title bar height changed')
+    const overlay = await page.evaluate(()=>({visible:navigator.windowControlsOverlay?.visible,rect:navigator.windowControlsOverlay?.getTitlebarAreaRect().toJSON()}))
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].maximize())
+    await pause(250)
+    if(!await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isMaximized()))throw new Error('Maximize failed')
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].unmaximize())
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].minimize())
+    await pause(250)
+    if(!await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isMinimized()))throw new Error('Minimize failed')
+    await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].restore())
+    await page.locator('.editor-scroll').evaluate(el=>el.scrollTop=0)
+    const capture = async name=>{await pause(500); const png=await app.evaluate(async({BrowserWindow})=>(await BrowserWindow.getAllWindows()[0].webContents.capturePage({}, {stayHidden:true,stayAwake:true})).toPNG().toString('base64'));await fs.writeFile(path.join(root,'docs',name+'-v0.5.0.png'),Buffer.from(png,'base64'))}
+    await capture('workbench')
+    await page.getByRole('button',{name:'切换外观',exact:true}).click();await page.getByRole('button',{name:'更多外观设置…',exact:true}).click()
+    await dialog.getByRole('textbox',{name:'自定义预设名称',exact:true}).waitFor()
+    await dialog.getByRole('textbox',{name:'侧栏背景色值',exact:true}).scrollIntoViewIfNeeded()
+    await capture('custom-theme')
+    await dialog.getByRole('textbox',{name:'侧栏背景色值',exact:true}).fill('#aabbcc')
+    await dialog.getByRole('button',{name:'取消',exact:true}).click()
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.library')).backgroundColor==='rgb(221, 232, 223)')
+    await app.close();app=await launch();page=await app.firstWindow();observe(page)
+    const restored = (await page.evaluate(()=>window.winotypo.bootstrap())).settings
+    if (restored.customThemes[0]?.name!=='自己的写作配色' || restored.leftFontSize!==18 || restored.rightFontSize!==17 || !restored.uiTheme.startsWith('custom:'))throw new Error('Custom theme or sidebar sizes were not restored')
+    await page.locator('.article-select').filter({hasText:'扩展语法'}).click();await page.locator('.blog-extension').first().waitFor()
+    await page.getByText('已编辑的 HTML',{exact:true}).waitFor()
+    if(await fs.readFile(fixtureFile,'utf8')!==raw)throw new Error('The source repository was modified')
+    if(errors.length)throw new Error(JSON.stringify(errors))
+    const result={winnoteVisual:true,commentsPreserved:true,htmlPreviewAndEditing:true,definitionLists:true,footnotes:true,shortcodesPreserved:true,customTheme:true,sidebarFonts:true,restartRestored:true,tabs,chrome,overlay,rendererErrors:errors,packaged:!!process.env.WINOTYPO_EXECUTABLE}
+    await fs.writeFile(path.join(root,'.qa/workbench-results.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result))
+  } catch(error) {
+    const page=await app.firstWindow().catch(()=>null)
+    if(page)await fs.writeFile(path.join(root,'.qa/workbench-failure.json'),JSON.stringify(await page.evaluate(()=>({text:document.body.innerText.slice(-6500),extensions:document.querySelectorAll('.blog-extension').length})),null,2)).catch(()=>{})
+    throw error
+  } finally { await app.close() }
+})().catch(error=>{console.error(error.stack);process.exitCode=1})
