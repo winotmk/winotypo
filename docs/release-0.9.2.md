@@ -1,4 +1,4 @@
-# Winotypo v0.9.1
+# Winotypo v0.9.2
 
 - 可视化编辑器可直接插入、预览和重新编辑 HTML 块。已有的 Markdown、行内 HTML 与博客模板可以混排。
 - macOS 使用原生系统菜单，支持 `⌥⌘F` 替换与 `⌘Q` 保存后退出。首次启动默认将数据放在 `~/Library/Application Support/Winotypo/data`。如果应用旁已有 `data/`，则继续使用该便携目录。

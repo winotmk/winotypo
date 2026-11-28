@@ -1,0 +1,2 @@
+# The provenance manifest checks the original bytes of each vendored theme file.
+assets/themes/upstream/** -text

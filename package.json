@@ -1,6 +1,6 @@
 {
   "name": "winotypo",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "A portable Markdown workspace for Blog-Posts",
   "private": true,
   "type": "module",
