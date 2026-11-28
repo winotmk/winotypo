@@ -174,16 +174,13 @@ async function run() {
     const lastParagraph = body.getByText('写完正文后，可以在原稿中继续整理脚注、代码和图片。', {
       exact: true,
     })
-    await lastParagraph.click()
-    await lastParagraph.evaluate((paragraph) => {
-      const end = document.createRange()
-      end.selectNodeContents(paragraph)
-      end.collapse(false)
-      const selection = window.getSelection()
-      selection.removeAllRanges()
-      selection.addRange(end)
+    await lastParagraph.hover()
+    await page.locator('.semantic-block-handle[data-show="true"] .block-type-button').click()
+    await page.getByRole('menuitem', { name: '在后面插入段落', exact: true }).click()
+    await page.waitForFunction(() => {
+      const editor = document.querySelector('.ProseMirror')
+      return editor?.lastElementChild?.matches('p') && !editor.lastElementChild.textContent
     })
-    await page.keyboard.press('Enter')
     await page.keyboard.insertText('/')
     await page.getByText('插入 HTML 块', { exact: true }).click()
     await source.waitFor()
