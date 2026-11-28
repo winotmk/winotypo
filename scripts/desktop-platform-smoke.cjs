@@ -123,6 +123,8 @@ async function run() {
     assert.equal(await body.locator('.blog-extension').count(), 0)
     assert.equal(await persisted(), raw)
 
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1024, 720))
+    await page.waitForFunction(() => innerWidth <= 1024)
     await body.getByText(opening, { exact: true }).hover()
     await page.locator('.semantic-block-handle[data-show="true"] .block-type-button').click()
     await page.getByRole('menuitem', { name: '插入 HTML 块', exact: true }).click()
@@ -156,6 +158,7 @@ async function run() {
     assert.deepEqual(errors, [])
 
     if (process.env.WINOTYPO_SCREENSHOT) {
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1440, 960))
       await page.mouse.move(0, 0)
       await page.evaluate(() => document.activeElement?.blur())
       const image = await app.evaluate(async ({ BrowserWindow }) =>

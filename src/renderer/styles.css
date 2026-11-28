@@ -637,6 +637,8 @@ a {
   box-shadow: 0 1px 3px #0002;
 }
 .editor-scroll {
+  --editor-inset: 47px;
+  --block-handle-gutter: 86px;
   overflow: auto;
   flex: 1;
   min-height: 0;
@@ -645,7 +647,7 @@ a {
 }
 .article-heading {
   max-width: var(--content-width);
-  padding: 40px 47px 0;
+  padding: 40px var(--editor-inset) 0;
   margin: 0 auto;
 }
 .article-cover {
@@ -717,7 +719,16 @@ a {
 .rich-editor {
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: 7px 47px 90px;
+  padding: 7px var(--editor-inset) 90px;
+}
+.article-heading,
+.rich-editor {
+  /* Use the centered column's outside margin before taking space from the text. */
+  padding-inline-start: clamp(
+    var(--editor-inset),
+    calc(var(--block-handle-gutter) - (100% - var(--content-width)) / 2),
+    var(--block-handle-gutter)
+  );
 }
 .rich-editor .milkdown {
   background: transparent;
@@ -1682,11 +1693,14 @@ a {
   .format-tools .icon-button {
     min-width: 24px;
   }
+  .editor-scroll {
+    --editor-inset: 32px;
+  }
   .article-heading {
-    padding: 30px 32px 0;
+    padding-block-start: 30px;
   }
   .rich-editor {
-    padding: 5px 32px 70px;
+    padding-block: 5px 70px;
   }
   .article-heading-input {
     font-size: 25px;
